@@ -2,8 +2,6 @@ import logging
 import multiprocessing
 import os
 
-import numpy as np
-
 from scenarionet.common_utils import read_scenario, read_dataset_summary
 from scenarionet.verifier.error import ErrorDescription as ED
 from scenarionet.verifier.error import ErrorFile as EF
@@ -16,7 +14,8 @@ from metadrive.policy.replay_policy import ReplayEgoCarPolicy
 from metadrive.scenario.utils import get_number_of_scenarios
 from functools import partial
 
-# this global variable is for generating broken scenarios for testing
+# This global variable is for generating broken scenarios for testing.
+# When it is True, every second scenario (the ones with an even index) is dropped, so the test is repeatable.
 RANDOM_DROP = False
 
 
@@ -92,7 +91,7 @@ def loading_into_metadrive(
             try:
                 scenario = read_scenario(dataset_path, mapping, file_name)
                 SD.sanity_check(scenario)
-                if random_drop and np.random.rand() < 0.5:
+                if random_drop and index_count % 2 == 0:
                     raise ValueError("Random Drop")
             except Exception as e:
                 file_path = os.path.join(dataset_path, mapping[file_name], file_name)
@@ -121,7 +120,7 @@ def loading_into_metadrive(
             try:
                 env.reset(seed=scenario_index)
                 arrive = False
-                if random_drop and np.random.rand() < 0.5:
+                if random_drop and scenario_index % 2 == 0:
                     raise ValueError("Random Drop")
                 for _ in range(steps_to_run):
                     o, r, d, _, info = env.step([0, 0])
