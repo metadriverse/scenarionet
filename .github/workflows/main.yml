@@ -15,11 +15,11 @@ jobs:
   code_style:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
-      - name: Set up Python 3.9
-        uses: actions/setup-python@v2
+      - uses: actions/checkout@v4
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
         with:
-          python-version: 3.9
+          python-version: "3.10"
       - name: Check code style
         run: |
           pip install "yapf==0.30.0"
@@ -28,15 +28,14 @@ jobs:
   test_functionality:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
-      - name: Set up Python 3.9
-        uses: actions/setup-python@v2
+      - uses: actions/checkout@v4
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
         with:
-          python-version: 3.9
+          python-version: "3.10"
       - name: Blackbox tests
         run: |
           pip install tensorflow==2.11.0
-          pip install protobuf==3.20
           pip install cython
           pip install -e .
           pip install pytest
@@ -47,7 +46,9 @@ jobs:
           cd metadrive
           pip install -e .
           cd ../
-          pip install numpy==1.26.4
+          # Pin these last. ray would otherwise upgrade protobuf beyond what tensorflow 2.11 can load,
+          # and panda3d 1.10.16 crashes at interpreter exit after the Waymo test.
+          pip install numpy==1.26.4 protobuf==3.20.3 panda3d==1.10.14
           cd scenarionet/
           pytest --cov=./ --cov-config=.coveragerc --cov-report=xml -sv tests
 
@@ -55,11 +56,11 @@ jobs:
   test_ipynb:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
-      - name: Set up Python 3.9
-        uses: actions/setup-python@v2
+      - uses: actions/checkout@v4
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
         with:
-          python-version: 3.9
+          python-version: "3.10"
       - name: Blackbox tests
         run: |
           pip install cython
